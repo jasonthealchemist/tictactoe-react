@@ -20,15 +20,11 @@
 
 * {
     box-sizing: inherit;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--navy-2) transparent;
 }
 
-*::-webkit-scrollbar {
-    display: none;
-}
-
-#app {
+#root {
     display: contents;
 }
 

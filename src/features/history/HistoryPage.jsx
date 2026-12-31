@@ -1,110 +1,98 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 import Message from '../../components/feedback/Message.jsx';
-import { getAllGames, getGame } from '../../api/gamesApi.js';
-import { getPlayerGames } from '../../api/playersApi.js';
-import { getPlayers } from '../../api/playersApi.js';
-import HistoryGamesTable from './HistoryGamesTable.jsx';
+import GamesTable, { RoomsTable } from './GamesTable.jsx';
 import ReplayPanel from './ReplayPanel.jsx';
+import useHistory, { groupRooms } from './useHistory.js';
 
-function getRoomIndex() {
-  try { return JSON.parse(localStorage.getItem('tictactoe.rooms') || '{}'); }
-  catch { return {}; }
-}
+export default function HistoryPage({ player, onBack }) {
+  const [selected, setSelected] = useState(player.playerid);
+  const [room, setRoom] = useState(null);
+  const [game, setGame] = useState(null);
+  const { players, games, loading, error, playerError } = useHistory(selected);
+  const rooms = selected ? [] : groupRooms(games);
+  const mine = selected === player.playerid;
+  const others = players
+    .filter((p) => p.playerid !== player.playerid)
+    .sort((a, b) => (a.name || a.playerid).localeCompare(b.name || b.playerid));
+  const name = others.find((p) => p.playerid === selected)?.name;
+  const rows = room ? room.games : games;
 
-function groupGamesByRoom(games) {
-  const roomIndex = getRoomIndex();
-  const groups = new Map();
-  games.forEach(game => {
-    const room = roomIndex[game.gameid] || 'NO ROOM';
-    if (!groups.has(room)) groups.set(room, []);
-    groups.get(room).push({ ...game, room });
-  });
-  return [...groups].map(([room, rows]) => ({
-    room,
-    games: rows,
-    playerX: rows.find(game => game.playerX)?.playerX || '—',
-    playerO: rows.find(game => game.playerO)?.playerO || '—'
-  }));
-}
-
-export default function HistoryPage({ playerid, playerName, message, setMessage, onBack }) {
-  const [mode, setMode] = useState('player');
-  const [players, setPlayers] = useState([]);
-  const [selectedPlayer, setSelectedPlayer] = useState(playerid);
-  const [games, setGames] = useState([]);
-  const [rooms, setRooms] = useState([]);
-  const [selectedRoom, setSelectedRoom] = useState(null);
-  const [selectedGame, setSelectedGame] = useState(null);
-  const [moves, setMoves] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    async function loadHistory() {
-      setLoading(true);
-      setMessage('');
-      try {
-        if (mode === 'player') {
-          const [allPlayers, playerGames] = await Promise.all([getPlayers(), getPlayerGames(selectedPlayer)]);
-          const options = [...allPlayers];
-          if (!options.some(player => player.playerid === playerid)) options.unshift({ playerid, name: playerName || playerid });
-          if (active) { setPlayers(options); setGames(playerGames); }
-        } else {
-          const allGames = await getAllGames();
-          if (active) { setRooms(groupGamesByRoom(allGames)); setSelectedRoom(null); }
-        }
-      } catch (error) {
-        if (active) { setMessage(error.message); setGames([]); setRooms([]); }
-      } finally { if (active) setLoading(false); }
-    }
-    loadHistory();
-    return () => { active = false; };
-  }, [mode, selectedPlayer, playerid, playerName, setMessage]);
-
-  async function openGame(gameid) {
-    try { setMoves(await getGame(gameid)); setSelectedGame(gameid); }
-    catch (error) { setMessage(error.message); }
-  }
-  function changeMode(nextMode) {
-    setSelectedGame(null);
-    setSelectedRoom(null);
-    setMode(nextMode);
+  function choose(id) {
+    setRoom(null);
+    setSelected(id);
   }
 
-  const currentRoom = rooms.find(room => room.room === selectedRoom);
-  const roomGames = currentRoom?.games || [];
-  const selectedRow = [...games, ...roomGames].find(game => game.gameid === selectedGame);
+  function list() {
+    if (loading) return <p role="status">Loading history…</p>;
+    if (error) return <Message>{error}</Message>;
+    if (!games.length) return <p>No games yet.</p>;
+    if (!selected && !room)
+      return (
+        <>
+          <p className="history-summary">
+            {rooms.length} ROOMS · {games.length} GAMES PLAYED
+          </p>
+          <RoomsTable rooms={rooms} onSelect={setRoom} />
+        </>
+      );
+    return (
+      <>
+        <p className="history-summary">
+          {room ? room.room + ' · ' : ''}PLAYED {rows.length}
+        </p>
+        <GamesTable key={selected || room.room} games={rows} onSelect={setGame} />
+        {room && (
+          <Button variant="alt" onClick={() => setRoom(null)}>
+            BACK TO ROOMS
+          </Button>
+        )}
+      </>
+    );
+  }
 
-  return <section id="view-history" className="view history">
-    <h2 className="sub">{selectedGame ? 'GAME MOVES' : selectedRoom ? selectedRoom : mode === 'room' ? 'MATCH HISTORY' : 'YOUR GAMES'}</h2>
-    {!selectedGame && <div className="mode-row">
-      <Button variant={mode === 'player' ? '' : 'alt'} onClick={() => changeMode('player')}>BY PLAYER</Button>
-      <Button variant={mode === 'room' ? '' : 'alt'} onClick={() => changeMode('room')}>BY ROOM</Button>
-    </div>}
-    {!selectedGame && mode === 'player' && <label className="mode-row">PLAYER
-      <select className="player-select" value={selectedPlayer} onChange={event => setSelectedPlayer(event.target.value)}>
-        {players.map(player => <option key={player.playerid} value={player.playerid}>{player.name || player.playerid}</option>)}
-      </select>
-    </label>}
-    {loading && <Message role="status">Loading history…</Message>}
-    {!loading && !selectedGame && mode === 'player' && <>
-      <p className="history-summary">PLAYED {games.length}</p>
-      {games.length ? <HistoryGamesTable games={games} onSelect={openGame} /> : <Message>No games yet.</Message>}
-    </>}
-    {!loading && !selectedGame && mode === 'room' && !selectedRoom && <>
-      <p className="history-summary">{rooms.length} ROOMS - {rooms.reduce((count, room) => count + room.games.length, 0)} GAMES PLAYED</p>
-      {rooms.length ? <div className="table-wrap"><table className="history-table rooms"><thead><tr><th>ROOM</th><th>GAMES</th><th>X PLAYER</th><th>O PLAYER</th><th></th></tr></thead><tbody>
-        {rooms.map(room => <tr key={room.room}><td>{room.room}</td><td>{room.games.length}</td><td>{room.playerX}</td><td>{room.playerO}</td><td><Button variant="alt" size="mini" onClick={() => setSelectedRoom(room.room)}>VIEW ROOM</Button></td></tr>)}
-      </tbody></table></div> : <Message>No games yet.</Message>}
-    </>}
-    {!loading && !selectedGame && mode === 'room' && selectedRoom && <>
-      <p className="history-summary">{selectedRoom} - {roomGames.length} GAMES PLAYED</p>
-      <HistoryGamesTable games={roomGames} onSelect={openGame} showRoom={false} />
-      <Button variant="alt" onClick={() => setSelectedRoom(null)}>BACK TO ROOMS</Button>
-    </>}
-    {selectedGame && <ReplayPanel moves={moves} heading={`GAME ${selectedRow?.gameNumber || selectedGame.slice(0, 8)}${selectedRow?.room ? ` - ${selectedRow.room}` : ''}`} onBack={() => setSelectedGame(null)} />}
-    <Message>{message}</Message>
-    <Button variant="alt" onClick={onBack}>HOME</Button>
-  </section>;
+  return (
+    <section className="view history">
+      {game ? (
+        <ReplayPanel game={game} playerid={selected} mine={mine} onBack={() => setGame(null)} />
+      ) : (
+        <>
+          <h2 className="sub">
+            {name ? name.toUpperCase() + '’S GAMES' : mine ? 'YOUR GAMES' : 'MATCH HISTORY'}
+          </h2>
+          <div className="mode-row">
+            <Button variant={selected ? '' : 'alt'} onClick={() => choose(player.playerid)}>
+              BY PLAYER
+            </Button>
+            <Button variant={selected ? 'alt' : ''} onClick={() => choose(null)}>
+              BY ROOM
+            </Button>
+          </div>
+          {selected && (
+            <label className="mode-row">
+              PLAYER
+              <select
+                aria-label="Player"
+                className="player-select"
+                value={selected}
+                onChange={(event) => choose(event.target.value)}
+              >
+                <option value={player.playerid}>{player.name || 'You'}</option>
+                {others.map((p) => (
+                  <option key={p.playerid} value={p.playerid}>
+                    {p.name || p.playerid}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {selected && playerError && playerError !== error && <Message>{playerError}</Message>}
+          {list()}
+        </>
+      )}
+      <Button variant="alt" onClick={onBack}>
+        HOME
+      </Button>
+    </section>
+  );
 }

@@ -4,17 +4,22 @@ export async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
-      ...options
+      headers: {
+        Accept: 'application/json',
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...options,
     });
   } catch {
     throw new Error('Cannot reach the Spring Boot server. Check that it is running.');
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(data?.msg || `Request failed (${response.status}).`);
+    const reason = data?.msg || response.statusText || 'Request failed';
+    const error = new Error(`${response.status} — ${reason}`);
     error.status = response.status;
     throw error;
   }
+  if (!data) throw new Error('The server returned an unreadable response.');
   return data;
 }

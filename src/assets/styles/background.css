@@ -4,6 +4,8 @@
     z-index: 0;
 
     --bg-scale: 1;
+    --bg-speed: 1;
+    --bg-accent: #ff3b9a;
 
     overflow: hidden;
     pointer-events: none;
