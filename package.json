@@ -1,0 +1,24 @@
+{
+  "name": "tictactoe-react",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^6.0.1",
+    "@fontsource/vt323": "^6.0.2",
+    "@stomp/stompjs": "^7.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^6.0.0"
+  }
+}

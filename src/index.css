@@ -1,0 +1,12 @@
+@import './assets/styles/base.css';
+@import './assets/styles/layout.css';
+@import './assets/styles/board.css';
+@import './assets/styles/landing.css';
+@import './assets/styles/history.css';
+@import './assets/styles/controls.css';
+@import './assets/styles/game-info.css';
+@import './assets/styles/overlays.css';
+@import './assets/styles/motion.css';
+@import './assets/styles/background.css';
+@import './assets/styles/fit.css';
+@import './assets/styles/react.css';
