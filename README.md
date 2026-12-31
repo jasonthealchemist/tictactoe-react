@@ -1,6 +1,6 @@
 # Tic-Tac-Toe React
 
-React 19 and Vite conversion of the vanilla JavaScript game. The code uses JavaScript and function components with `useState` and `useEffect`.
+React 19 and Vite conversion of the Tic Tac Toe vanilla JavaScript game.
 
 ## Project structure
 
