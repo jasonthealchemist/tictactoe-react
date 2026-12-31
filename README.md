@@ -1,6 +1,6 @@
 # Tic-Tac-Toe React
 
-This React 19 and Vite app uses JavaScript, JSX and CSS. It connects to the Spring Boot 4 service over REST and STOMP WebSocket. Fonts, sprites and the icon are local.
+This project converts the original vanilla JavaScript Tic-Tac-Toe game to React 19 with Vite. It uses JavaScript, JSX and CSS and connects to Spring Boot 4 through REST and STOMP over WebSocket. Fonts, sprites and the icon are local.
 
 ## Run locally
 
