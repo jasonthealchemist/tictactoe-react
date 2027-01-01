@@ -167,8 +167,8 @@ Open [http://localhost:5500](http://localhost:5500). Run `npm run build` to crea
 The [default settings](src/config/index.js) work for the local ports above. To change them, create `.env.local` in the project root, adjust these values, and restart Vite.
 
 ```dotenv
-VITE_API_BASE_URL=http://localhost:8080/v1
-VITE_WS_URL=ws://localhost:8080/ws
+VITE_API_URL=/tictactoe-springboot/api/v1
+VITE_WS_URL=/ws
 ```
 
 If you change the frontend port, include the new origin in the backend’s `TICTACTOE_CORS_ORIGINS` setting.
