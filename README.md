@@ -1,62 +1,183 @@
 # Tic-Tac-Toe React
 
-This project converts the original vanilla JavaScript Tic-Tac-Toe game to React 19 with Vite. It uses JavaScript, JSX and CSS and connects to Spring Boot 4 through REST and STOMP over WebSocket. Fonts, sprites and the icon are local.
+This project converts the original vanilla JavaScript Tic-Tac-Toe game to React 19. Two players share a room code and take turns on a 3×3 board. Spectators can watch live, and players can review past games move by move.
 
-## Run locally
+[Project structure](#project-structure) · [Folder organization](#folder-organization) · [Run locally](#run-locally) · [Try a match](#try-a-match)
 
-1. Start the Spring Boot project with JDK 25 on port 8080. Check [Actuator health](http://localhost:8080/actuator/health).
-2. From this folder, run `npm ci` and `npm run dev`. Use a current Node.js installation with npm.
-3. Open [the game](http://localhost:5500) in two tabs. Save a name in each tab. Create a room in the first and join with the eight-character code in the second.
-4. In another tab, enter the same code and press **Watch**. The spectator follows the game and rematches without occupying a player seat.
+## Technologies
 
-The default URLs are in [the example configuration](.env.example). To override them, copy that file to `.env.local` and restart Vite. Allow the frontend origin in Spring's `TICTACTOE_CORS_ORIGINS` when changing the frontend port.
+- **React 19 with JavaScript and JSX** for function components, props, and state management with `useState` and `useEffect`.
+- **Vite** for the development server and production build.
+- **CSS and Fontsource** for the responsive layout, animations, and retro fonts.
+- **Fetch** for player registration, room actions, move saving, and history.
+- **STOMP over WebSocket** for live updates from the Spring Boot 4 backend.
 
-## How a round works
+## Project structure
 
-- Each tab has its own player ID. Refreshing keeps it. Closing a tab offers reconnection in the same browser for five minutes for players or two hours for spectators. This is a local training app with no authentication.
-- X starts. A click sends one `POST /v1/game/save` with `gameid`, `playerid`, `symbol`, `location` (0–8) and `datesave`. Spring validates the turn and stores the move. The UI uses confirmed server data.
-- The waiting room and active game subscribe to `/topic/rooms`. A game also subscribes to `/topic/games/{gameid}` and reloads its board from `GET /v1/rooms/{roomid}`. REST polling covers a disconnected socket.
-- After a win or draw, both players must press **Play Again**. The first requester gets X. Scores stay in the room and each round has its own game ID. Quitting closes the room and retains saved history.
-- **History** loads `GET /v1/player/{playerid}/games`. Choose another player or use **By Room** to group all games. **View** loads `GET /v1/game/{gameid}`. The list and replay follow ascending `datesave`, with two seconds between moves. Older games without a room code appear under **No Room**.
+```text
+tictactoe-react/
+├── public/
+│   └── logo.png
+├── src/
+│   ├── api/
+│   │   ├── client.js
+│   │   ├── gamesApi.js
+│   │   ├── playersApi.js
+│   │   └── roomsApi.js
+│   ├── assets/
+│   │   ├── styles/
+│   │   │   ├── background.css
+│   │   │   ├── base.css
+│   │   │   ├── board.css
+│   │   │   ├── controls.css
+│   │   │   ├── fit.css
+│   │   │   ├── game-info.css
+│   │   │   ├── history.css
+│   │   │   ├── landing.css
+│   │   │   ├── layout.css
+│   │   │   ├── motion.css
+│   │   │   └── overlays.css
+│   │   └── BackgroundSprites.js
+│   ├── components/
+│   │   ├── feedback/
+│   │   │   ├── Message.jsx
+│   │   │   └── Toast.jsx
+│   │   ├── game/
+│   │   │   └── PixelMark.jsx
+│   │   ├── layout/
+│   │   │   ├── Background.jsx
+│   │   │   └── Header.jsx
+│   │   └── ui/
+│   │       ├── Button.jsx
+│   │       └── Dialog.jsx
+│   ├── config/
+│   │   └── index.js
+│   ├── features/
+│   │   ├── game/
+│   │   │   ├── Board.jsx
+│   │   │   ├── GamePage.jsx
+│   │   │   ├── ResultDialog.jsx
+│   │   │   ├── Scoreboard.jsx
+│   │   │   ├── WaitingRoom.jsx
+│   │   │   └── useGame.js
+│   │   ├── history/
+│   │   │   ├── GamesTable.jsx
+│   │   │   ├── HistoryPage.jsx
+│   │   │   ├── MovesTable.jsx
+│   │   │   ├── PagedTable.jsx
+│   │   │   ├── ReplayPanel.jsx
+│   │   │   └── useHistory.js
+│   │   └── lobby/
+│   │       ├── JoinRoomForm.jsx
+│   │       ├── LobbyPage.jsx
+│   │       └── useLobby.js
+│   ├── hooks/
+│   │   ├── useGameRealtime.js
+│   │   └── useSession.js
+│   ├── lib/
+│   │   └── stompClient.js
+│   ├── utils/
+│   │   ├── dateSave.js
+│   │   └── gameRules.js
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── .env.example
+├── .gitignore
+├── README.md
+├── index.html
+├── package-lock.json
+├── package.json
+└── vite.config.js
+```
 
-## Code map
+## Folder organization
+
+[main.jsx](src/main.jsx) loads the fonts and styles and mounts React. [App.jsx](src/App.jsx) keeps the current session and chooses which page to display. Each feature keeps its page, components, and hooks together.
+
+### `features/lobby`
+
+[LobbyPage.jsx](src/features/lobby/LobbyPage.jsx) displays the instructions, player name, room controls, and **History** link. [JoinRoomForm.jsx](src/features/lobby/JoinRoomForm.jsx) lets players use the same eight-character code to join or watch.
+
+[useLobby.js](src/features/lobby/useLobby.js) handles saving a name, creating or joining a room, watching a game, and resuming a saved session. It also supplies feedback when a code is missing or a room is full.
+
+### `features/game`
+
+[GamePage.jsx](src/features/game/GamePage.jsx) displays the waiting room until a second player joins. During a match, it brings the board, scores, turn indicator, and dialogs together.
+
+| File | Responsibility |
+| --- | --- |
+| [WaitingRoom.jsx](src/features/game/WaitingRoom.jsx) | Shows the room code and lets the host copy it or cancel. |
+| [Board.jsx](src/features/game/Board.jsx) | Renders nine cells, disables unavailable moves, and highlights the winning line. |
+| [Scoreboard.jsx](src/features/game/Scoreboard.jsx) | Shows the players’ symbols and the score across rounds. |
+| [ResultDialog.jsx](src/features/game/ResultDialog.jsx) | Shows the result and the available rematch or exit actions. |
+| [useGame.js](src/features/game/useGame.js) | Determines the current turn and result, calculates scores, and handles moves, rematches, and leaving. |
+
+### `features/history`
+
+[HistoryPage.jsx](src/features/history/HistoryPage.jsx) lets users browse games by player or room. [useHistory.js](src/features/history/useHistory.js) loads players, games, and moves and groups games by room.
+
+- `GamesTable.jsx` displays game summaries and room groups.
+- `MovesTable.jsx` lists the player, mark, cell, and save time for each move.
+- `PagedTable.jsx` provides the table layout and **Previous** and **Next** controls for both lists.
+- `ReplayPanel.jsx` shows the outcome and replays the moves in ascending `datesave` order, two seconds apart.
+
+### `components`
+
+Shared components are grouped by purpose. For example, the interactive board belongs to the game feature. Both the live board and the history replay use [PixelMark.jsx](src/components/game/PixelMark.jsx) to draw X and O, so it lives in the shared folder.
+
+| Folder | Contents |
+| --- | --- |
+| [feedback](src/components/feedback) | Inline messages and temporary notifications. |
+| [game](src/components/game) | Pixel graphics for X and O. |
+| [layout](src/components/layout) | The header and animated background shown across screens. |
+| [ui](src/components/ui) | Reusable buttons and dialogs. |
+
+### `hooks`
+
+- [useSession.js](src/hooks/useSession.js) keeps a separate player identity for each tab and restores the session after a refresh. After a tab closes, players can reconnect for five minutes and spectators can return for two hours in the same browser.
+- [useGameRealtime.js](src/hooks/useGameRealtime.js) keeps the waiting room and board up to date. It refreshes the room when a notification arrives and polls while the socket is disconnected.
+
+### Support folders
 
 | Folder | Responsibility |
 | --- | --- |
-| [src/features/lobby](src/features/lobby) | Player name, creating, joining, watching and reconnecting |
-| [src/features/game](src/features/game) | Waiting room, board, turn actions, scores and result dialogs |
-| [src/features/history](src/features/history) | Queries, paginated tables and replay |
-| [src/components](src/components) | Shared controls, feedback, layout and pixel marks |
-| [src/hooks](src/hooks) | Tab identity and real-time board updates |
-| [src/api](src/api) | Fetch requests and API error messages |
-| [src/config](src/config), [src/lib](src/lib) | Environment settings and STOMP setup |
-| [src/utils](src/utils), [src/assets](src/assets) | Game rules, date formatting, sprites and responsive styles |
+| [api](src/api) | `client.js` handles JSON requests and errors. The other files group operations by games, players, and rooms. |
+| [assets](src/assets) | Contains background sprite data and CSS files grouped by screen or visual element. [index.css](src/index.css) imports the styles. |
+| [config](src/config) | Defines the backend URLs and the delay between replay moves. |
+| [lib](src/lib) | Configures the STOMP client and its reconnect delay. |
+| [utils](src/utils) | `gameRules.js` builds boards and checks wins and draws. `dateSave.js` formats move timestamps. |
+| [public](public) | Contains the game icon served by Vite. |
 
-[App.jsx](src/App.jsx) selects the active screen. Function components use props, `useState` and `useEffect`. Feature-specific hooks stay with their screens.
+## Run locally
 
-## Test
+Install Node.js with npm and start the Spring Boot backend with JDK 25 on port `8080`. Check that [Actuator health](http://localhost:8080/actuator/health) reports `UP`.
 
-Run `npm test` for game logic and date formatting, and `npm run build` for the production bundle.
+Run these commands from the React project folder.
 
-The browser suite uses installed Google Chrome via Playwright. It creates real players and games. Use a separate data folder to keep demo history clean. For example, start the packaged Spring Boot app in a terminal in the backend folder.
-
-```powershell
-java -jar target/tictactoe-springboot-0.0.1-SNAPSHOT.jar --server.port=18580 --tictactoe.data-dir=./target/ui-test --tictactoe.cors.allowed-origins=http://localhost:15500
+```sh
+npm ci
+npm run dev
 ```
 
-Then start Vite from this folder in another terminal.
+Open [http://localhost:5500](http://localhost:5500). Run `npm run build` to create a production build in `dist/`.
 
-```powershell
-$env:VITE_API_BASE_URL='http://127.0.0.1:18580/v1'
-$env:VITE_WS_URL='ws://127.0.0.1:18580/ws'
-npm run dev -- --port 15500
+### Optional configuration
+
+The [default settings](src/config/index.js) work for the local ports above. To change them, create `.env.local` in the project root, adjust these values, and restart Vite.
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8080/v1
+VITE_WS_URL=ws://localhost:8080/ws
 ```
 
-Run the browser suite from this folder in a third terminal.
+If you change the frontend port, include the new origin in the backend’s `TICTACTOE_CORS_ORIGINS` setting.
 
-```powershell
-$env:UI_URL='http://localhost:15500'
-npm run test:ui
-```
+## Try a match
 
-The suite checks multiple tabs, responsiveness, REST and socket updates, X and O wins, a draw, spectator behavior, reconnecting, rematches, history and replay. It uses real 400 and 404 responses and simulates a 500 response in Chrome. Screenshots are written to the ignored `test-results/` directory.
+1. Open the game in two tabs and save a different name in each.
+2. Select **Create Room** in the first tab. Enter the code in the second tab and select **Join**.
+3. Open a third tab, enter the same code, and select **Watch**. The spectator should see the moves but cannot play.
+4. Play the top-left, middle-left, top-center, middle-center, and top-right cells in order. X should win across the top row.
+5. Select **Play Again** in both player tabs. The first player to request the rematch gets X. The room keeps the score and starts a new game.
+6. Quit the match and open **History**. Select **View** on the completed game, then **Replay** to watch the five moves again.
