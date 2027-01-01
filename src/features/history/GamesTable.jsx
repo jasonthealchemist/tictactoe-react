@@ -20,17 +20,15 @@ export default function GamesTable({ games, onSelect }) {
             {game.room}
           </td>
           <td>
-            X: {game.playerX || '—'}
-            <br />
-            O: {game.playerO || '—'}
-            {game.opponent && (
-              <>
-                <br />
-                Opp: {game.opponent}
-              </>
-            )}
+            <span title={game.playerX}>X: {game.playerX || '—'}</span>
+            <span title={game.playerO}>O: {game.playerO || '—'}</span>
+            {game.opponent && <span title={game.opponent}>Opp: {game.opponent}</span>}
           </td>
-          <td className={resultClass(game.result)}>{game.result}</td>
+          <td className={resultClass(game.result)}>
+            <span className="game-result" title={game.result}>
+              {game.result}
+            </span>
+          </td>
           <td>
             {game.datestart}
             <br />
@@ -56,8 +54,12 @@ export function RoomsTable({ rooms, onSelect }) {
         <tr key={group.room}>
           <td>{group.room}</td>
           <td>{group.games.length}</td>
-          <td>{group.games[0].playerX || '—'}</td>
-          <td>{group.games[0].playerO || '—'}</td>
+          <td>
+            <span title={group.games[0].playerX}>{group.games[0].playerX || '—'}</span>
+          </td>
+          <td>
+            <span title={group.games[0].playerO}>{group.games[0].playerO || '—'}</span>
+          </td>
           <td>
             <Button variant="alt" size="mini" onClick={() => onSelect(group)}>
               VIEW ROOM

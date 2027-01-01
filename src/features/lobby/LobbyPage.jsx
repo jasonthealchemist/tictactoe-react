@@ -2,6 +2,8 @@ import { useState } from 'react';
 import Button from '../../components/ui/Button.jsx';
 import Message from '../../components/feedback/Message.jsx';
 import JoinRoomForm from './JoinRoomForm.jsx';
+import LiveRooms from './LiveRooms.jsx';
+import useLiveRooms from './useLiveRooms.js';
 import useLobby from './useLobby.js';
 
 function ResumeGame({ offers, busy, submit }) {
@@ -11,7 +13,7 @@ function ResumeGame({ offers, busy, submit }) {
     <aside className="resume">
       <h2 className="sub">YOUR GAME IS WAITING</h2>
       <div className="resume-list">
-        <Button disabled={busy} onClick={() => submit('resume', saved)}>
+        <Button disabled={busy} onClick={() => submit('resume', { saved })}>
           {saved.active.watch ? 'KEEP WATCHING' : 'RECONNECT'} {saved.active.code}
         </Button>
         {offers.length > 1 && (
@@ -35,6 +37,7 @@ export default function LobbyPage({ session, onChange }) {
     onChange,
   );
   const dirty = name.trim() !== session.player.name;
+  const { rooms, error } = useLiveRooms();
 
   return (
     <section className="view landing">
@@ -88,10 +91,11 @@ export default function LobbyPage({ session, onChange }) {
         CREATE ROOM
       </Button>
       <JoinRoomForm code={code} setCode={setCode} busy={busy} onSubmit={submit} />
+      <LiveRooms rooms={rooms} busy={busy} onSubmit={submit} />
       <a id="btn-history" className="btn alt" href="#history" inert={busy}>
         History
       </a>
-      <Message>{message}</Message>
+      <Message>{message || error}</Message>
     </section>
   );
 }

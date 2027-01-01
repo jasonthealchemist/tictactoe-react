@@ -34,12 +34,19 @@ function Outcome({ moves, playerid, mine }) {
 
 function Replay({ moves }) {
   const [count, setCount] = useState(0);
+  const [run, setRun] = useState(0);
   const playing = count > 0 && count < moves.length;
+
+  function restart() {
+    setCount(1);
+    setRun((value) => value + 1);
+  }
+
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => setCount(count + 1), REPLAY_DELAY);
     return () => clearTimeout(timer);
-  }, [playing, count]);
+  }, [playing, count, run]);
   const board = boardFromMoves(moves.slice(0, count));
   const line = evaluate(board)?.line;
   return (
@@ -51,14 +58,14 @@ function Replay({ moves }) {
           </div>
         ))}
       </div>
-      <Button variant="alt" disabled={playing} onClick={() => setCount(1)}>
-        {playing ? 'REPLAYING…' : 'REPLAY'}
+      <Button variant="alt" onClick={restart}>
+        {playing ? 'RESTART' : 'REPLAY'}
       </Button>
     </div>
   );
 }
 
-export default function ReplayPanel({ game, playerid, mine, onBack }) {
+export default function ReplayPanel({ game, playerid, mine }) {
   const { moves, error } = useMoves(game.gameid);
   return (
     <div className="moves-box">
@@ -74,9 +81,6 @@ export default function ReplayPanel({ game, playerid, mine, onBack }) {
           <Replay moves={moves} />
         </>
       )}
-      <Button variant="alt" onClick={onBack}>
-        BACK TO GAMES
-      </Button>
     </div>
   );
 }

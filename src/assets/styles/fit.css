@@ -121,10 +121,17 @@ input {
 }
 .resume-list .btn.alt { min-width: 28px; }
 .resume-list .btn { font-size: max(9px, 2.5cqw); }
-.landing:has(.resume) .howto {
+.landing:has(.resume, .live-rooms) .howto {
     font-size: max(14px, 3.6cqw);
     padding-block: 1.2cqw;
 }
+.landing:has(.live-rooms) {
+    gap: 1cqw;
+}
+.landing:has(.live-rooms):has(.resume) .howto {
+    font-size: max(13px, 3.2cqw);
+}
+.landing > .msg:empty { display: none; }
 
 .hud {
     flex-wrap: wrap;
@@ -233,13 +240,18 @@ input {
     .landing .join input { font-size: max(10px,2cqw); }
     .player-name-row { grid-area: 1 / 2 / 3; }
     #btn-create, .join, #btn-history { grid-column: 2; }
-    .landing:has(.resume) .howto {
+    .landing:has(.resume, .live-rooms) .howto {
         grid-row-end: 5;
         font-size: max(14px, 2.25cqw);
     }
     .resume { grid-area: 5 / 1; padding: 0.6cqw; }
     .resume .sub { display: none; }
     .resume-list .btn { font-size: max(8px, 1.55cqw); }
+    .live-rooms { grid-area: 5 / 1; }
+    .landing:has(.live-rooms) .resume { grid-area: 4 / 1; }
+    .landing:has(.live-rooms):has(.resume) .howto { grid-row-end: 4; font-size: 14px; }
+    .live-rooms .sub { margin-bottom: 4px; font-size: 10px; }
+    .live-room-list .btn { font-size: 9px; }
     .landing .msg { grid-column: 1 / -1; }
     .landing > .msg { min-height: 1.05em; font-size: max(15px, 2.7cqw); }
     #view-game {
@@ -255,4 +267,40 @@ input {
 }
 @media (max-height: 520px) {
     .landing { gap: 4px; --touch: 34px; }
+}
+@media (max-height: 350px) and (min-aspect-ratio: 6/5) {
+    .inner:has(.landing .live-rooms) header { display: none; }
+    .inner:has(.landing .live-rooms) { padding-block: 1dvh; }
+}
+
+/* Short screens put filters side by side and the replay next to the moves. */
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) {
+    .inner:has(.history) { padding-block: 2dvh; }
+    .inner:has(.history) header { display: none; }
+    .history, .moves-box, .replay-box { gap: 1.6dvh; justify-content: safe center; }
+    .history-filters, .history .mode-row, .history .pager {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+    }
+    .history .btn { font-size: 10px; min-height: 30px; padding: 5px 9px; }
+    .history .sub { font-size: 12px; }
+    .history-summary, .outcome { font-size: 10px; }
+    .player-select { min-width: 0; font-size: 16px; padding: 1px; }
+    .history-table { font-size: 16px; }
+    .history-table th { padding: 4px 1px; font-size: 8px; }
+    .history-table td { padding: 2px; line-height: 1; }
+    .history-table td .btn { font-size: 9px; padding: 3px; }
+    .moves-box {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 26%;
+        justify-items: center;
+    }
+    .moves-box > :is(.sub, .outcome, p) { grid-column: 1 / -1; }
+    .moves-box .replay-box { grid-area: 3 / 2 / 5; }
+    .moves-box .pager { grid-column: 1; }
+    .replay-grid { width: min(18cqw, 30dvh); }
 }

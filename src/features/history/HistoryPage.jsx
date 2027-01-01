@@ -40,11 +40,6 @@ export default function HistoryPage({ player, onBack }) {
           {room ? room.room + ' · ' : ''}PLAYED {rows.length}
         </p>
         <GamesTable key={selected || room.room} games={rows} onSelect={setGame} />
-        {room && (
-          <Button variant="alt" onClick={() => setRoom(null)}>
-            BACK TO ROOMS
-          </Button>
-        )}
       </>
     );
   }
@@ -52,7 +47,7 @@ export default function HistoryPage({ player, onBack }) {
   return (
     <section className="view history">
       {game ? (
-        <ReplayPanel game={game} playerid={selected} mine={mine} onBack={() => setGame(null)} />
+        <ReplayPanel game={game} playerid={selected} mine={mine} />
       ) : (
         <>
           <h2 className="sub">
@@ -62,31 +57,45 @@ export default function HistoryPage({ player, onBack }) {
                 ? profile.name.toUpperCase() + '’S GAMES'
                 : 'MATCH HISTORY'}
           </h2>
-          <div className="mode-row">
-            <Button
-              variant={selected ? '' : 'alt'}
-              onClick={() => choose(selected || player.playerid)}
-            >
-              BY PLAYER
-            </Button>
-            <Button variant={selected ? 'alt' : ''} onClick={() => choose(null)}>
-              BY ROOM
-            </Button>
+          <div className="history-filters">
+            <div className="mode-row">
+              <Button
+                variant={selected ? '' : 'alt'}
+                onClick={() => choose(selected || player.playerid)}
+              >
+                BY PLAYER
+              </Button>
+              <Button variant={selected ? 'alt' : ''} onClick={() => choose(null)}>
+                BY ROOM
+              </Button>
+            </div>
+            {selected && players.length > 0 && (
+              <PlayerPicker
+                players={players}
+                profile={profile}
+                myId={player.playerid}
+                onChange={choose}
+              />
+            )}
           </div>
-          {selected && players.length > 0 && (
-            <PlayerPicker
-              players={players}
-              profile={profile}
-              myId={player.playerid}
-              onChange={choose}
-            />
-          )}
           {list()}
         </>
       )}
-      <Button variant="alt" onClick={onBack}>
-        HOME
-      </Button>
+      <div className="history-actions">
+        {game && (
+          <Button variant="alt" onClick={() => setGame(null)}>
+            BACK TO GAMES
+          </Button>
+        )}
+        {!game && room && (
+          <Button variant="alt" onClick={() => setRoom(null)}>
+            BACK TO ROOMS
+          </Button>
+        )}
+        <Button variant="alt" onClick={onBack}>
+          HOME
+        </Button>
+      </div>
     </section>
   );
 }

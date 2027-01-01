@@ -1,5 +1,7 @@
 import { API_BASE_URL } from '../config/index.js';
 
+const serverUnavailable = 'Cannot reach the Spring Boot server. Check that it is running.';
+
 export async function request(path, options = {}) {
   let response;
   try {
@@ -11,11 +13,13 @@ export async function request(path, options = {}) {
       ...options,
     });
   } catch {
-    throw new Error('Cannot reach the Spring Boot server. Check that it is running.');
+    throw new Error(serverUnavailable);
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const fallback = response.status === 404 ? 'Record not found.' : response.statusText;
+    let fallback = response.statusText;
+    if (response.status === 404) fallback = 'Record not found.';
+    if (!data && response.status >= 500) fallback = serverUnavailable;
     const error = new Error(data?.msg || fallback || 'Request failed');
     error.status = response.status;
     throw error;

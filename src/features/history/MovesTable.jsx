@@ -8,7 +8,9 @@ export default function MovesTable({ moves }) {
       rows={moves}
       renderRow={(move) => (
         <tr key={move.gameid + '-' + move.location}>
-          <td>{move.playerName || move.playerid}</td>
+          <td>
+            <span title={move.playerName || move.playerid}>{move.playerName || move.playerid}</span>
+          </td>
           <td>{move.symbol}</td>
           <td>{move.location}</td>
           <td>{move.datesave}</td>

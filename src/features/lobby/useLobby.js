@@ -24,12 +24,12 @@ export default function useLobby(session, onChange) {
     };
   }, []);
 
-  async function submit(action, saved) {
+  async function submit(action, { saved, roomCode = code } = {}) {
     if (busy) return;
     setBusy(true);
     setMessage('');
     try {
-      const key = code.trim().toUpperCase();
+      const key = roomCode.trim().toUpperCase();
       if (action === 'join')
         saved = offers.find((item) => !item.active.watch && item.active.code === key);
       if (saved) {
@@ -40,6 +40,9 @@ export default function useLobby(session, onChange) {
       let room;
       if (action === 'join' || action === 'watch') {
         if (!key) throw new Error('Type the room code first.');
+        if (!/^[0-9A-F]{8}$/.test(key)) {
+          throw new Error('Use 8 characters from 0–9 and A–F for the room code.');
+        }
         room = (await getRoom(key)).room;
         if (action === 'watch') {
           if (!room.gameid) throw new Error('This room is waiting for player 2.');
@@ -73,9 +76,7 @@ export default function useLobby(session, onChange) {
         setOffers(resumeOffers());
       }
       setMessage(
-        error.status === 404
-          ? 'Room not found. Check the code or create a room.'
-          : error.message,
+        error.status === 404 ? 'Room not found. Check the code or create a room.' : error.message,
       );
     } finally {
       setBusy(false);

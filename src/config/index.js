@@ -1,3 +1,6 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/v1';
-export const WS_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:8080/ws';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '/tictactoe-springboot/api/v1';
+const socket = new URL(import.meta.env.VITE_WS_URL || '/ws', window.location.origin);
+if (socket.protocol === 'http:') socket.protocol = 'ws:';
+if (socket.protocol === 'https:') socket.protocol = 'wss:';
+export const WS_URL = socket.href;
 export const REPLAY_DELAY = 2000;

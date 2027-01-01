@@ -1,10 +1,32 @@
 .history {
     align-items: center;
-    gap: 1.25rem;
-
     text-align: center;
     overflow-y: auto;
 }
+
+.history-filters {
+    display: contents;
+}
+
+.history-actions {
+    display: flex;
+    gap: 2cqw;
+}
+
+.history .sub, .history-table td > span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.history-table td > .game-result {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+}
+.history .outcome { overflow-wrap: anywhere; }
 
 .history[hidden],
 .moves-box[hidden],
@@ -57,7 +79,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
 
     width: 100%;
 }
@@ -66,7 +87,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
 }
 
 .replay-grid {
@@ -132,7 +152,6 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
 }
 
 .player-select {

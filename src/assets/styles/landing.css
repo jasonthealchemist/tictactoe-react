@@ -90,3 +90,30 @@ input:focus {
     gap: 0.6rem;
     margin-top: 0.5rem;
 }
+
+.live-rooms {
+    width: min(100%, max(320px, 78cqw));
+}
+.live-rooms .sub {
+    margin-bottom: 1.2cqw;
+    font-size: max(9px, 2cqw);
+}
+.live-room-list {
+    display: flex;
+    justify-content: center;
+    gap: 1.5cqw;
+}
+.live-room-list .btn {
+    min-height: 32px;
+    padding: 0.8cqw 1.4cqw;
+    font-size: max(9px, 1.8cqw);
+}
+.live-room-list .btn:has(span) {
+    flex: 1;
+    max-width: 50%;
+}
+.live-room-list span {
+    display: block;
+    margin-top: 3px;
+    color: var(--yellow);
+}

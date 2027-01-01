@@ -2,6 +2,10 @@ import { request } from './client.js';
 
 const playerBody = (playerid) => JSON.stringify({ playerid });
 
+export async function getRooms() {
+  return (await request('/rooms')).list;
+}
+
 export function createRoom(playerid) {
   return request('/rooms', { method: 'POST', body: playerBody(playerid) });
 }

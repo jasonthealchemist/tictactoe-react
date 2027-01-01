@@ -71,7 +71,9 @@ tictactoe-react/
 │   │   │   └── useHistory.js
 │   │   └── lobby/
 │   │       ├── JoinRoomForm.jsx
+│   │       ├── LiveRooms.jsx
 │   │       ├── LobbyPage.jsx
+│   │       ├── useLiveRooms.js
 │   │       └── useLobby.js
 │   ├── hooks/
 │   │   └── useSession.js
@@ -102,6 +104,8 @@ tictactoe-react/
 
 [useLobby.js](src/features/lobby/useLobby.js) handles saving a name, creating or joining a room, watching a game, and resuming a saved session. It also supplies feedback when a code is missing or a room is full.
 
+[LiveRooms.jsx](src/features/lobby/LiveRooms.jsx) lists active rooms, two at a time. [useLiveRooms.js](src/features/lobby/useLiveRooms.js) loads a snapshot, listens for changes on `/topic/rooms`, and polls when disconnected. The list disappears when the last room closes.
+
 ### `features/game`
 
 [GamePage.jsx](src/features/game/GamePage.jsx) displays the waiting room until a second player joins. During a match, it brings the board, scores, turn indicator, and dialogs together.
@@ -121,9 +125,9 @@ tictactoe-react/
 
 - `GamesTable.jsx` displays game summaries and room groups.
 - `MovesTable.jsx` lists the player, mark, cell, and save time for each move.
-- `PagedTable.jsx` provides the table layout and **Previous** and **Next** controls for both lists.
+- `PagedTable.jsx` adjusts the number of games per page on short screens and keeps the current record in view when the phone rotates.
 - `PlayerPicker.jsx` groups profiles by name and lets players choose a separate history when names match.
-- `ReplayPanel.jsx` shows the outcome and replays the moves in ascending `datesave` order, two seconds apart.
+- `ReplayPanel.jsx` shows the outcome and replays the moves in ascending `datesave` order, two seconds apart. **Restart** returns to the first move during playback.
 
 ### `components`
 
@@ -166,20 +170,29 @@ Open [http://localhost:5500](http://localhost:5500). Run `npm run build` to crea
 
 ### Optional configuration
 
-The [default settings](src/config/index.js) work for the local ports above. To change them, create `.env.local` in the project root, adjust these values, and restart Vite.
+The [default settings](src/config/index.js) match [the environment example](.env.example).
+You can use them directly or copy them into `.env.local` and restart Vite.
 
 ```dotenv
 VITE_API_URL=/tictactoe-springboot/api/v1
 VITE_WS_URL=/ws
 ```
 
-If you change the frontend port, include the new origin in the backend’s `TICTACTOE_CORS_ORIGINS` setting.
+[Vite](vite.config.js) proxies these paths in development and preview. It forwards
+`/tictactoe-springboot/api/v1/game/save` to `http://127.0.0.1:8080/v1/game/save`
+and WebSocket connections at `/ws` to the same backend. For a different backend port,
+set `SPRING_BOOT_URL` in your shell before starting Vite. If you change the frontend
+port, include its origin in Spring's `TICTACTOE_CORS_ORIGINS`.
+
+To check the production build locally, stop the dev server and run `npm run preview`.
+When hosting `dist/` elsewhere, configure the host to forward the same paths and
+support WebSocket upgrades.
 
 ## Try a match
 
 1. Open the game in two tabs and save a different name in each.
-2. Select **Create Room** in the first tab. Enter the code in the second tab and select **Join**.
-3. Open a third tab, enter the same code, and select **Watch**. The spectator should see the moves but cannot play.
+2. Select **Create Room** in the first tab. In the second tab, choose **Join** from **Live Rooms** or enter the code manually.
+3. Open a third tab and select **Watch** for that room. The spectator should see the moves but cannot play.
 4. Play the top-left, middle-left, top-center, middle-center, and top-right cells in order. X should win across the top row.
 5. Select **Play Again** in both player tabs. The first player to request the rematch gets X. The room keeps the score and starts a new game.
 6. Quit the match and open **History**. Select **View** on the completed game, then **Replay** to watch the five moves again.
