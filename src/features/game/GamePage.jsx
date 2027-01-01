@@ -3,12 +3,12 @@ import Button from '../../components/ui/Button.jsx';
 import Dialog from '../../components/ui/Dialog.jsx';
 import Message from '../../components/feedback/Message.jsx';
 import Toast from '../../components/feedback/Toast.jsx';
-import useGameRealtime from '../../hooks/useGameRealtime.js';
 import WaitingRoom from './WaitingRoom.jsx';
 import Board from './Board.jsx';
 import Scoreboard from './Scoreboard.jsx';
 import ResultDialog from './ResultDialog.jsx';
 import useGame from './useGame.js';
+import useGameRealtime from './useGameRealtime.js';
 
 export default function GamePage({ session, onHome }) {
   const { active, player } = session;

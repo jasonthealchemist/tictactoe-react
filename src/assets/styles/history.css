@@ -148,6 +148,11 @@
     font: 400 1.1rem var(--body);
 }
 
+.profile-select {
+    max-width: 100%;
+    font-size: 1rem;
+}
+
 .player-select:focus {
     border-color: var(--yellow);
     outline: none;
@@ -199,6 +204,7 @@
 }
 
 .result-playing {
+    font-size: min(1em, 4cqw);
     color: var(--muted);
 }
 

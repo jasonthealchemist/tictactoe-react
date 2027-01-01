@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getRoom } from '../api/roomsApi.js';
-import { createStompClient } from '../lib/stompClient.js';
+import { getRoom } from '../../api/roomsApi.js';
+import { createStompClient } from '../../lib/stompClient.js';
 
 export default function useGameRealtime(roomid) {
   const [snapshot, setSnapshot] = useState(null);

@@ -4,8 +4,8 @@ export function registerPlayer(playerid, name) {
   return request('/players/register', { method: 'POST', body: JSON.stringify({ playerid, name }) });
 }
 
-export async function getPlayers() {
-  return (await request('/players')).list || [];
+export async function getHistoryPlayers() {
+  return (await request('/players?withGames=true')).list || [];
 }
 
 export async function getPlayerGames(playerid) {

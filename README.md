@@ -59,12 +59,14 @@ tictactoe-react/
 │   │   │   ├── ResultDialog.jsx
 │   │   │   ├── Scoreboard.jsx
 │   │   │   ├── WaitingRoom.jsx
-│   │   │   └── useGame.js
+│   │   │   ├── useGame.js
+│   │   │   └── useGameRealtime.js
 │   │   ├── history/
 │   │   │   ├── GamesTable.jsx
 │   │   │   ├── HistoryPage.jsx
 │   │   │   ├── MovesTable.jsx
 │   │   │   ├── PagedTable.jsx
+│   │   │   ├── PlayerPicker.jsx
 │   │   │   ├── ReplayPanel.jsx
 │   │   │   └── useHistory.js
 │   │   └── lobby/
@@ -72,7 +74,6 @@ tictactoe-react/
 │   │       ├── LobbyPage.jsx
 │   │       └── useLobby.js
 │   ├── hooks/
-│   │   ├── useGameRealtime.js
 │   │   └── useSession.js
 │   ├── lib/
 │   │   └── stompClient.js
@@ -112,6 +113,7 @@ tictactoe-react/
 | [Scoreboard.jsx](src/features/game/Scoreboard.jsx) | Shows the players’ symbols and the score across rounds. |
 | [ResultDialog.jsx](src/features/game/ResultDialog.jsx) | Shows the result and the available rematch or exit actions. |
 | [useGame.js](src/features/game/useGame.js) | Determines the current turn and result, calculates scores, and handles moves, rematches, and leaving. |
+| [useGameRealtime.js](src/features/game/useGameRealtime.js) | Refreshes the waiting room and board on WebSocket notifications and polls while disconnected. |
 
 ### `features/history`
 
@@ -120,6 +122,7 @@ tictactoe-react/
 - `GamesTable.jsx` displays game summaries and room groups.
 - `MovesTable.jsx` lists the player, mark, cell, and save time for each move.
 - `PagedTable.jsx` provides the table layout and **Previous** and **Next** controls for both lists.
+- `PlayerPicker.jsx` groups profiles by name and lets players choose a separate history when names match.
 - `ReplayPanel.jsx` shows the outcome and replays the moves in ascending `datesave` order, two seconds apart.
 
 ### `components`
@@ -136,7 +139,6 @@ Shared components are grouped by purpose. For example, the interactive board bel
 ### `hooks`
 
 - [useSession.js](src/hooks/useSession.js) keeps a separate player identity for each tab and restores the session after a refresh. After a tab closes, players can reconnect for five minutes and spectators can return for two hours in the same browser.
-- [useGameRealtime.js](src/hooks/useGameRealtime.js) keeps the waiting room and board up to date. It refreshes the room when a notification arrives and polls while the socket is disconnected.
 
 ### Support folders
 

@@ -74,7 +74,7 @@ export default function useLobby(session, onChange) {
       }
       setMessage(
         error.status === 404
-          ? '404 — Room not found. Check the code or create a room.'
+          ? 'Room not found. Check the code or create a room.'
           : error.message,
       );
     } finally {

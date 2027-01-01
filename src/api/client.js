@@ -15,8 +15,8 @@ export async function request(path, options = {}) {
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const reason = data?.msg || response.statusText || 'Request failed';
-    const error = new Error(`${response.status} — ${reason}`);
+    const fallback = response.status === 404 ? 'Record not found.' : response.statusText;
+    const error = new Error(data?.msg || fallback || 'Request failed');
     error.status = response.status;
     throw error;
   }
